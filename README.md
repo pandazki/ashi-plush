@@ -2,7 +2,7 @@
 
 一颗毛茸茸的柿子，给 AI 助手当头像用。毛是 WebGL2 实时画的，没有贴图素材，能摸、能戳，有八个状态，可以换轮廓和毛色。
 
-预览：https://pandazki.github.io/ashi-plush/
+预览：https://pandazki.im/ashi-plush/
 
 ## 用法
 
@@ -67,9 +67,9 @@ python3 -m http.server 8000
 
 ## 参考仓库
 
-这是一个复现演示，参考的是 [meowsora/bloub](https://github.com/meowsora/bloub)（代码为 MIT 许可）：
+这是一个复现演示，**不使用 bloub**：代码是重新写的，不依赖它的包，也没有它的代码、贴图或角色。
+
+参考的是 [meowsora/bloub](https://github.com/meowsora/bloub)：
 
 - 想复现的是它毛绒角色的质感。
 - “毛画一次、反复用”“没动就不重画”的省电思路也是跟它学的。
-
-代码是重新写的，没有用 bloub 的代码、贴图或角色。
