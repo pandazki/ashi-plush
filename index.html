@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>阿柿</title>
+<meta name="description" content="阿柿：一颗实时渲染的毛绒柿子角色，能摸，有八个助手状态。">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --sky:light-dark(#9ddcec,#10303f);--sky2:light-dark(#d5f1f7,#1d4a5e);--far:light-dark(#e3f5f9,#1a4254);--snow:light-dark(#fff,#0e2733);--ink:light-dark(#2f1409,#f6ece4);
+  --soft:light-dark(#6a4a3b,#c3b3a8);--panel:light-dark(#eaf6f9,#17394a);--hot:#f4772a;--hotink:#2f1409}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--snow);color:var(--ink);font:16px/1.65 "PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1160px;margin:0 auto}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+h1,h2{font-family:"ZCOOL KuaiLe","PingFang SC","Noto Sans SC",sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(44px,6vw,64px)}
+h2{font-size:clamp(28px,3.4vw,38px)}
+p{margin:0;max-width:36em}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.note{font-size:14px;color:var(--soft)}
+
+.stage{position:relative;background:linear-gradient(var(--sky),var(--sky2) 80%,var(--snow) 80%);padding:clamp(18px,2.4vw,30px) max(5vw,16px) 0;overflow:hidden}
+.scene{position:absolute;inset:auto 0 6px;width:100%;height:44%;display:block}
+.stage .in{position:relative}
+.stage header p{margin-top:6px;font-size:17px;max-width:none;text-wrap:balance}
+.deck{position:relative;margin-top:-4px;background:var(--snow);padding:4px max(5vw,16px) clamp(20px,3vw,40px)}
+#hero{position:relative;width:min(94vw,560px);aspect-ratio:1;margin:clamp(-92px,-7vw,-20px) auto 0}
+#hero svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#hero.edit canvas{cursor:grab;touch-action:none!important}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ctl+.ctl{margin-top:8px}
+.ctl button,.ctl label{min-height:44px;padding:8px 14px;border:2px solid var(--hotink);border-radius:14px;background:#fff;color:var(--hotink);display:flex;align-items:center;gap:8px}
+.ctl button[aria-pressed=true]{background:var(--hot);font-weight:600}
+.states{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
+.states button{justify-content:center;padding-inline:4px}
+[hidden]{display:none!important}
+.ctl input[type=color]{width:34px;height:26px;padding:0;border:0;background:none}
+.ctl input[type=range]{width:110px;accent-color:var(--hot)}
+.ctl input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot)}
+#hint{margin:10px auto 0;text-align:center;font-size:15px;color:var(--soft);font-variant-numeric:tabular-nums}
+
+.crew{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px 10px}
+.crew button{border:0;background:none;padding:0 0 8px;border-radius:20px;display:grid;justify-items:center;font-size:15px}
+.crew button[aria-pressed=true] span{background:var(--hot);color:var(--hotink)}
+.crew span{padding:2px 14px;border-radius:99px;margin-top:-6px;position:relative}
+
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:14px 0 0;padding:0;list-style:none}
+.steps b{display:block;font-size:18px}
+.steps div{margin:-9% 0 2px}
+.split{background:var(--sky)}
+.split p{margin-top:12px;font-size:17px}
+
+.use{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:24px}
+.chat{background:var(--panel);border-radius:22px;padding:clamp(14px,2vw,24px);display:grid;gap:14px}
+.msg{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:end}
+.msg div:last-child{background:var(--snow);border-radius:16px 16px 16px 4px;padding:10px 14px}
+.msg b{display:block;font-size:14px;font-weight:600;color:var(--soft)}
+.sizes{display:flex;flex-wrap:wrap;gap:14px clamp(12px,2vw,26px);align-items:end;align-content:center}
+.sizes figure{margin:0;display:grid;justify-items:center;gap:6px;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+.sizes p{flex-basis:100%}
+pre{margin:20px 0 0;padding:20px;border-radius:18px;background:var(--panel);overflow-x:auto;font:14px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+#copycode{margin:10px 0 18px;min-height:44px;padding:8px 16px;border:1.5px solid var(--ink);border-radius:14px;background:none}
+@media(max-width:760px){
+  .states{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .crew{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .use{grid-template-columns:minmax(0,1fr)}
+  #hero{margin-top:-14px}
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <svg class="scene" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="var(--far)" d="M0 70C180 -6 330 6 520 50S880 84 1200 14V300H0Z"/>
+    <path fill="var(--snow)" d="M0 150C220 92 420 88 620 100S1010 132 1200 96V300H0Z"/>
+  </svg>
+  <div class="in">
+    <header><h1>阿柿</h1><p>一颗毛茸茸的柿子。每根毛都是现场画的，摸得到。</p></header>
+    <div id="hero"><svg aria-hidden="true" hidden><path id="rim" fill="none" stroke="#2f1409" stroke-width="3" stroke-dasharray="7 7"/></svg></div>
+  </div>
+</div>
+<div class="deck"><div class="in">
+    <div class="ctl states" id="states" role="group" aria-label="状态"></div>
+    <div class="ctl">
+      <button id="play" aria-pressed="false">自动轮播</button>
+      <label for="tint">毛色<input type="color" id="tint" value="#f2701d"></label>
+      <label for="fluff">毛长<input type="range" id="fluff" min="0.35" max="1.9" step="0.05" value="1"></label>
+      <button id="edit" aria-pressed="false">捏轮廓</button>
+      <label id="mirror" for="sym" hidden><input type="checkbox" id="sym" checked>左右对称</label>
+      <button id="copy" hidden>复制 64 个半径</button>
+    </div>
+    <p id="hint" role="status">用鼠标或手指在它身上来回抹，点一下会弹。</p>
+    <div class="crew" id="crew" role="group" aria-label="换个角色"></div>
+  </div>
+</div>
+
+<section class="band split" id="how"><div class="in">
+  <h2>从光皮到毛绒，四步</h2>
+  <p>下面四个是同一颗柿子，用同一段程序现场画的，只是各停在一步。</p>
+  <ol class="steps" id="steps"></ol>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>放进产品里是这么大</h2>
+  <div class="use">
+    <div class="chat" id="chat"></div>
+    <div class="sizes" id="sizes"><p class="note">这几个跟着上面选的状态、角色和毛色走。</p></div>
+  </div>
+  <p class="note" style="margin-top:12px">对话内容是示例。</p>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="in">
+  <h2>接进项目</h2>
+  <pre style="background:var(--snow)"><code id="snippet">import { createAshi, outlineFromPath } from './ashi-plush.js'
+
+const bot = createAshi(document.querySelector('#avatar'), { size: 64 })
+
+bot.set('work')      // idle listen think work done ask error sleep
+bot.look(0.6, -0.2)  // 看向右上方，不传参数就回到自然视线
+bot.destroy()
+
+// 换成你自己的角色：任意闭合的 SVG 路径，加一个毛色
+createAshi(el, {
+  size: 280,
+  interactive: true,  // 能摸
+  leaves: false,      // 不要柿蒂
+  fur: 1.3,           // 毛长
+  colors: { fur: '#f3ece0', cheek: '#ff8f8f' },
+  outline: outlineFromPath('M18 4H82Q96 4 96 18V78Q96 92 82 92H18Q4 92 4 78V18Q4 4 18 4Z', 1.1),
+})</code></pre>
+  <button id="copycode">复制代码</button>
+  <p class="note">需要显卡加速的 WebGL2。没有的设备会显示静止图，要把 stills 文件夹一起带上。这一版没有用 bloub 的代码或贴图，“毛画一次、反复用”的省电思路是跟它学的。</p>
+</div></section>
+
+<script type="module">
+import { createAshi, supported, STATES, PERSIMMON, COLORS, outlineFromPath } from './ashi-plush.js'
+
+const $ = (id) => document.getElementById(id)
+const ids = Object.keys(STATES)
+const calm = matchMedia('(prefers-reduced-motion: reduce)')
+const CREW = {
+  柿子: { outline: PERSIMMON, colors: {}, leaves: true },
+  梨: { outline: outlineFromPath('M50 5C66 5 70 22 74 38C80 56 96 62 96 84C96 108 74 118 50 118C26 118 4 108 4 84C4 62 20 56 26 38C30 22 34 5 50 5Z', 1.02), colors: { fur: '#c9c93a', leaf: '#4f8a3a', cheek: '#f08a3c' }, leaves: true },
+  方糕: { outline: outlineFromPath('M18 4H82Q96 4 96 18V78Q96 92 82 92H18Q4 92 4 78V18Q4 4 18 4Z', 1.12), colors: { fur: '#f3ece0', cheek: '#ff8f8f' }, leaves: false },
+  饭团: { outline: outlineFromPath('M50 6C60 6 66 12 72 22L96 66C104 82 96 94 80 94H20C4 94 -4 82 4 66L28 22C34 12 40 6 50 6Z', 1.12), colors: { fur: '#3b3f4c', cheek: '#e0606a' }, leaves: false },
+  雪球: { outline: Array(64).fill(0.96), colors: { fur: '#7ec3e6', cheek: '#f08fb0' }, leaves: false },
+  寿桃: { outline: outlineFromPath('M50 0C54 12 68 16 82 28C102 46 98 78 78 92C68 99 58 100 50 100C42 100 32 99 22 92C2 78 -2 46 18 28C32 16 46 12 50 0Z', 1.08), colors: { fur: '#f59aa5', cheek: '#e8415e' }, leaves: false },
+}
+
+// 上次捏过的轮廓留在这台设备上
+const KEY = 'ashi-outline'
+let saved = null
+try {
+  const v = JSON.parse(localStorage.getItem(KEY))
+  if (Array.isArray(v) && v.length === 64 && v.every((r) => r > 0.3 && r < 1.5)) saved = v
+} catch {}
+
+let outline = saved ?? PERSIMMON
+const hero = createAshi($('hero'), { size: '100%', fps: 60, outline, interactive: true })
+$('hero').prepend(hero.canvas)
+
+$('crew').innerHTML = Object.keys(CREW).map((k) => `<button data-c="${k}" aria-pressed="false"><div style="width:100%;max-width:170px"></div><span>${k}</span></button>`).join('')
+const crew = [...$('crew').children].map((b) => createAshi(b.firstChild, { size: '100%', fps: 60, name: b.dataset.c, ...CREW[b.dataset.c] }))
+
+$('steps').innerHTML = [['一张皮', '64 个半径鼓成身体，眼睛和嘴贴着表面走。'], ['种毛', '身上均匀撒满毛根，每根是一条会弯的细带子。'], ['成簇、打卷', '毛尖往附近的簇靠，再各自卷一点，就不像刷子了。'], ['打光', '根暗尖亮，边缘透光，靠近眼睛和叶子的地方压暗。']]
+  .map(([b, t]) => `<li><div></div><b>${b}</b>${t}</li>`).join('')
+const TUNE = [{ strands: 0 }, { tuft: 0, curl: 0, light: 0 }, { light: 0 }, {}]
+const steps = [...$('steps').children].map((li, i) => createAshi(li.firstChild, { size: '100%', tune: TUNE[i], name: `第 ${i + 1} 步` }))
+steps.forEach((s) => { if (s.canvas.style) s.canvas.style.maxWidth = '260px' })
+
+$('sizes').insertAdjacentHTML('beforeend', [20, 28, 40, 64, 96].map((s) => `<figure><div data-size="${s}"></div>${s}px</figure>`).join(''))
+const followers = [...$('sizes').querySelectorAll('[data-size]')].map((e) => createAshi(e, { size: +e.dataset.size, outline }))
+$('chat').innerHTML = [
+  ['done', '周报写好了，三处数据我标了来源。'],
+  ['work', '正在核对 12 张报销单，已经看完 7 张。'],
+  ['ask', '有两张发票的抬头不一致，用哪一个？'],
+  ['error', '日历连不上，会议室还没订到。'],
+].map(([s, text]) => `<div class="msg"><div data-s="${s}"></div><div><b>${STATES[s].label}</b>${text}</div></div>`).join('')
+const rows = [...$('chat').querySelectorAll('[data-s]')].map((e) => createAshi(e, { size: 44, state: e.dataset.s, outline }))
+const worn = [hero, ...followers, ...rows]
+
+/* 状态和轮播 */
+$('states').innerHTML = ids.map((id) => `<button id="s-${id}" data-id="${id}">${STATES[id].label}</button>`).join('')
+let timer = 0, editing = false
+function show(id) {
+  hero.set(id); followers.forEach((f) => f.set(id))
+  for (const b of $('states').children) b.setAttribute('aria-pressed', b.dataset.id === id)
+}
+function play(on) {
+  clearInterval(timer)
+  timer = on ? setInterval(() => show(ids[(ids.indexOf(hero.state) + 1) % ids.length]), 3400) : 0
+  $('play').setAttribute('aria-pressed', on)
+}
+$('states').addEventListener('click', (e) => { const id = e.target.dataset.id; if (!id) return; play(false); if (editing) edit(false); show(id) })
+$('play').addEventListener('click', () => { if (editing) edit(false); play(!timer) })
+$('hero').addEventListener('pointerdown', () => play(false))
+
+/* 换角色、毛色、毛长 */
+let colors = {}
+function apply(radii, save = true) {
+  outline = radii; worn.forEach((a) => a.setOutline(radii))
+  if (save) try { localStorage.setItem(KEY, JSON.stringify(radii.map((r) => +r.toFixed(4)))) } catch {}
+}
+function paint(c) { colors = c; worn.forEach((a) => a.setColors(c)) }
+function mark(name) { for (const b of $('crew').children) b.setAttribute('aria-pressed', b.dataset.c === name) }
+$('crew').addEventListener('click', (e) => {
+  const name = e.target.closest('button')?.dataset.c
+  if (!name) return
+  const c = CREW[name]
+  worn.forEach((a) => { a.leaves = c.leaves }); apply(c.outline, false); paint(c.colors); mark(name)
+  try { localStorage.removeItem(KEY) } catch {} // 只记亲手捏的轮廓
+  $('tint').value = c.colors.fur ?? COLORS.fur
+  hero.poke = 1
+})
+$('tint').addEventListener('input', (e) => { paint({ ...colors, fur: e.target.value }); mark() })
+$('fluff').addEventListener('input', (e) => worn.forEach((a) => { a.fur = +e.target.value; if (a.still) a.pose() }))
+if (!saved) mark('柿子')
+
+/* 视线：大家都看着指针 */
+let rest = 0
+addEventListener('pointermove', (e) => {
+  if (editing) return
+  for (const a of [hero, ...crew]) {
+    const b = a.canvas.getBoundingClientRect()
+    if (b.bottom < 0 || b.top > innerHeight) continue
+    const reach = Math.max(b.width * 0.9, 260)
+    a.look((e.clientX - b.x - b.width / 2) / reach, (e.clientY - b.y - b.height * 0.6) / reach)
+  }
+  clearTimeout(rest)
+  rest = setTimeout(() => [hero, ...crew].forEach((a) => a.look()), 2200)
+}, { passive: true })
+
+/* 捏轮廓 */
+const overlay = $('hero').querySelector('svg')
+hero.onDraw = () => {
+  if (!editing) return
+  const w = $('hero').clientWidth
+  $('rim').setAttribute('d', `M${outline.map((r, i) => { const a = (i / 64) * Math.PI * 2; const [u, v] = hero.project([r * 1.1 * Math.cos(a), -r * 1.1 * Math.sin(a), 0]); return `${(u * w).toFixed(1)} ${(v * w).toFixed(1)}` }).join('L')}Z`)
+}
+const TIP = $('hint').textContent
+function edit(on) {
+  editing = hero.hold = on
+  $('hero').classList.toggle('edit', on); overlay.toggleAttribute('hidden', !on)
+  $('edit').setAttribute('aria-pressed', on)
+  for (const id of ['mirror', 'copy']) $(id).hidden = !on
+  $('hint').textContent = on ? '按住虚线往里推、往外拉，八个状态会一起变。' : TIP
+  if (on) { play(false); show('idle'); hero.look(); hero.joy = 0; hero.onDraw() }
+}
+$('edit').addEventListener('click', () => edit(!editing))
+let grip = null
+const locate = (e) => { const b = hero.canvas.getBoundingClientRect(), [x, y] = hero.outlineAt((e.clientX - b.x) / b.width, (e.clientY - b.y) / b.height); return { r: Math.hypot(x, y) / 1.1, a: Math.atan2(y, x) } }
+$('hero').addEventListener('pointerdown', (e) => {
+  if (!editing) return
+  e.stopPropagation() // 捏的时候不触发戳
+  const { r, a } = locate(e), from = outline[(Math.round((a / (Math.PI * 2)) * 64) + 64) % 64]
+  if (Math.abs(r - from) > 0.3) return
+  grip = { r, a, from, start: outline }
+  $('hero').setPointerCapture(e.pointerId); e.preventDefault()
+}, true)
+$('hero').addEventListener('pointermove', (e) => {
+  if (editing) e.stopPropagation()
+  if (!grip) return
+  const { a, start, from } = grip, delta = Math.min(1.35, Math.max(0.5, from + locate(e).r - grip.r)) - from
+  const sides = $('sym').checked ? [a, Math.PI - a] : [a]
+  apply(start.map((v, i) => {
+    const th = (i / 64) * Math.PI * 2, near = Math.max(...sides.map((s) => Math.exp(-((Math.atan2(Math.sin(th - s), Math.cos(th - s)) / 0.3) ** 2))))
+    return Math.min(1.3, Math.max(0.42, v + delta * near))
+  }), false)
+  mark()
+}, true)
+for (const type of ['pointerup', 'pointercancel']) $('hero').addEventListener(type, () => { if (grip) { grip = null; apply(outline) } })
+
+/* 复制 */
+async function copy(button, text) {
+  const was = button.textContent
+  try { await navigator.clipboard.writeText(text); button.textContent = '已复制' } catch { button.textContent = '复制失败，请手动选中' }
+  setTimeout(() => { button.textContent = was }, 1600)
+}
+$('copy').addEventListener('click', () => copy($('copy'), `[${outline.map((r) => +r.toFixed(4)).join(', ')}]`))
+$('copycode').addEventListener('click', () => copy($('copycode'), $('snippet').textContent))
+
+if (!supported()) { $('hint').textContent = '这台设备没有可用的显卡加速，看到的是静止图，摸不了。'; for (const id of ['tint', 'fluff']) $(id).parentNode.hidden = true; $('edit').hidden = $('crew').hidden = $('how').hidden = true }
+show('idle')
+if (!calm.matches) play(true)
+window.demo = { hero, crew, steps, worn, show, play, edit }
+</script>
+</body>
+</html>
