@@ -65,6 +65,11 @@ python3 -m http.server 8000
 - 在桌面版 Chromium 和 WebKit 上测过。真手机、Windows 和 Firefox 还没测。
 - 叶子一直在转，所以 `work` 是最费显卡的状态。
 
-## 和 bloub 的关系
+## 参考仓库
 
-“毛画一次、反复用”的省电思路是跟 [bloub](https://github.com/meowsora/bloub) 学的。这里没有用它的代码、贴图或角色。
+这是一个复现演示，参考的是 [meowsora/bloub](https://github.com/meowsora/bloub)（代码为 MIT 许可）：
+
+- 想复现的是它毛绒角色的质感。
+- “毛画一次、反复用”“没动就不重画”的省电思路也是跟它学的。
+
+代码是重新写的，没有用 bloub 的代码、贴图或角色。
